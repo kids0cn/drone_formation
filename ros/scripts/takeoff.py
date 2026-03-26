@@ -91,12 +91,25 @@ class SingleUAVController:
         return False
 
     def arm_and_offboard(self):
+        """解锁无人机并切换到OFFBOARD模式
+        
+        流程：
+        1. 先发送50个位置设定点（PX4要求在切换到OFFBOARD前必须有流式设定点）
+        2. 解锁无人机
+        3. 切换到OFFBOARD模式
+        
+        Returns:
+            bool: 成功返回True，失败返回False
+        """
         rospy.loginfo(f"[{self.uav_id}] 解锁并切换到OFFBOARD模式...")
 
+        # 发送50个位置设定点，确保PX4有足够的流式数据
+        # PX4要求在切换到OFFBOARD模式前，必须至少接收到一个设定点
         for i in range(50):
             self.publish_position(0, 0, 0)
             self.rate.sleep()
 
+        # 解锁无人机
         try:
             self.arming_client(True)
             rospy.loginfo(f"[{self.uav_id}] 解锁成功")
@@ -104,6 +117,7 @@ class SingleUAVController:
             rospy.logerr(f"[{self.uav_id}] 解锁失败: {e}")
             return False
 
+        # 切换到OFFBOARD模式
         try:
             self.set_mode_client(0, 'OFFBOARD')
             rospy.loginfo(f"[{self.uav_id}] OFFBOARD模式切换成功")
@@ -114,6 +128,13 @@ class SingleUAVController:
         return True
 
     def publish_position(self, x, y, z):
+        """发布位置设定点
+        
+        Args:
+            x: 目标X坐标（米）
+            y: 目标Y坐标（米）
+            z: 目标Z坐标（米，高度）
+        """
         pose = PoseStamped()
         pose.header = Header()
         pose.header.stamp = rospy.Time.now()
@@ -121,6 +142,7 @@ class SingleUAVController:
         pose.pose.position.x = x
         pose.pose.position.y = y
         pose.pose.position.z = z
+        # 设置四元数表示的姿态（水平朝向）
         pose.pose.orientation.x = 0
         pose.pose.orientation.y = 0
         pose.pose.orientation.z = 0
@@ -128,25 +150,47 @@ class SingleUAVController:
         self.setpoint_pub.publish(pose)
 
     def takeoff(self):
+        """执行起飞操作
+        
+        流程：
+        1. 等待MAVROS连接
+        2. 解锁并切换到OFFBOARD模式
+        3. 逐步增加高度直到目标高度
+        
+        Returns:
+            bool: 成功返回True，失败返回False
+        """
         rospy.loginfo(f"[{self.uav_id}] 开始起飞，目标高度: {self.target_altitude}m")
 
+        # 等待MAVROS连接
         if not self.wait_for_connection():
             return False
 
+        # 解锁并切换到OFFBOARD模式
         if not self.arm_and_offboard():
             return False
 
+        # 获取起始高度
         start_altitude = 0
         if self.current_pose:
             start_altitude = self.current_pose.pose.position.z
 
+        rospy.loginfo(f"[{self.uav_id}] 起始高度: {start_altitude}m，开始爬升...")
+        
+        # 逐步增加高度直到目标高度
         while not rospy.is_shutdown():
             if self.current_pose:
                 current_alt = self.current_pose.pose.position.z
 
                 if current_alt < self.target_altitude:
-                    new_alt = min(current_alt + 0.05, self.target_altitude)
+                    # 计算新的目标高度，使用较大的步长加快起飞速度
+                    # 原来的0.05米太慢，改为0.1米
+                    new_alt = min(current_alt + 0.1, self.target_altitude)
                     self.publish_position(0, 0, new_alt)
+                    
+                    # 每10次循环输出一次进度
+                    if int(current_alt * 10) % 5 == 0:
+                        rospy.loginfo_throttle(1, f"[{self.uav_id}] 当前高度: {current_alt:.2f}m -> {new_alt:.2f}m")
                 else:
                     rospy.loginfo(f"[{self.uav_id}] 到达目标高度 {self.target_altitude}m")
                     break
@@ -156,20 +200,30 @@ class SingleUAVController:
         return True
 
     def hover(self, duration=10):
+        """悬停指定时间
+        
+        Args:
+            duration: 悬停时长（秒）
+        """
         rospy.loginfo(f"[{self.uav_id}] 悬停 {duration} 秒")
 
         if not self.current_pose:
             rospy.logerr(f"[{self.uav_id}] 无法获取当前位置")
             return
 
+        # 获取当前位置作为悬停目标
         target_x = self.current_pose.pose.position.x
         target_y = self.current_pose.pose.position.y
         target_z = self.current_pose.pose.position.z
-
+        
+        rospy.loginfo(f"[{self.uav_id}] 悬停位置: ({target_x:.2f}, {target_y:.2f}, {target_z:.2f})")
+        
         start_time = rospy.Time.now()
         while not rospy.is_shutdown():
+            # 持续发布当前位置以保持悬停
             self.publish_position(target_x, target_y, target_z)
 
+            # 检查是否达到悬停时间
             if (rospy.Time.now() - start_time).to_sec() >= duration:
                 rospy.loginfo(f"[{self.uav_id}] 悬停结束")
                 break
@@ -177,6 +231,12 @@ class SingleUAVController:
             self.rate.sleep()
 
     def land(self):
+        """执行降落操作
+        
+        流程：
+        1. 逐步降低高度到0.3米
+        2. 锁定无人机
+        """
         rospy.loginfo(f"[{self.uav_id}] 降落...")
 
         while not rospy.is_shutdown():
@@ -184,14 +244,17 @@ class SingleUAVController:
                 current_alt = self.current_pose.pose.position.z
 
                 if current_alt > 0.3:
-                    new_alt = max(current_alt - 0.02, 0.0)
+                    # 逐步降低高度，使用较快的降落速度
+                    new_alt = max(current_alt - 0.1, 0.0)
                     self.publish_position(0, 0, new_alt)
+                    rospy.loginfo_throttle(1, f"[{self.uav_id}] 降落中... 当前高度: {current_alt:.2f}m")
                 else:
                     rospy.loginfo(f"[{self.uav_id}] 降落完成")
                     break
 
             self.rate.sleep()
 
+        # 锁定无人机
         try:
             self.arming_client(False)
             rospy.loginfo(f"[{self.uav_id}] 锁定成功")
