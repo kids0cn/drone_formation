@@ -1,0 +1,123 @@
+<launch>
+    <!-- 参数测试启动文件 -->
+    <!-- 用于测试不同的PID参数和编队偏移 -->
+
+    <!-- 仿真参数 -->
+    <arg name="gui" default="true" />
+    <arg name="paused" default="false" />
+    <arg name="world" default="empty" />
+
+    <!-- 主机参数 -->
+    <arg name="master_x" default="0.0" />
+    <arg name="master_y" default="0.0" />
+    <arg name="master_z" default="0.5" />
+
+    <!-- 从机参数 -->
+    <arg name="slave_x" default="5.0" />
+    <arg name="slave_y" default="0.0" />
+    <arg name="slave_z" default="0.5" />
+
+    <!-- 编队参数 -->
+    <arg name="offset_x" default="-5.0" />
+    <arg name="offset_y" default="5.0" />
+    <arg name="offset_z" default="0.0" />
+    <arg name="max_speed" default="10.0" />
+    <arg name="max_accel" default="2.0" />
+
+    <!-- PID参数 -->
+    <arg name="kp_xy" default="1.0" />
+    <arg name="ki_xy" default="0.1" />
+    <arg name="kd_xy" default="0.5" />
+    <arg name="kp_z" default="1.0" />
+    <arg name="ki_z" default="0.1" />
+    <arg name="kd_z" default="0.5" />
+
+    <!-- 可视化参数 -->
+    <arg name="marker_scale" default="0.5" />
+    <arg name="line_width" default="0.05" />
+
+    <!-- 数据记录参数 -->
+    <arg name="record_rate" default="50" />
+    <arg name="output_dir" default="formation_data" />
+
+    <!-- 测试参数 -->
+    <arg name="test_duration" default="60" />
+    <arg name="test_name" default="test1" />
+
+    <!-- 启动Gazebo -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name" value="worlds/$(arg world).world" />
+        <arg name="gui" value="$(arg gui)" />
+        <arg name="paused" value="$(arg paused)" />
+    </include>
+
+    <!-- 启动主机PX4 SITL -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="vehicle" value="iris" />
+        <arg name="x" value="$(arg master_x)" />
+        <arg name="y" value="$(arg master_y)" />
+        <arg name="z" value="$(arg master_z)" />
+        <arg name="namespace" value="uav1" />
+    </include>
+
+    <!-- 启动从机PX4 SITL -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="vehicle" value="iris" />
+        <arg name="x" value="$(arg slave_x)" />
+        <arg name="y" value="$(arg slave_y)" />
+        <arg name="z" value="$(arg slave_z)" />
+        <arg name="namespace" value="uav2" />
+    </include>
+
+    <!-- 启动MAVROS（主机） -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="1" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="uav1" />
+    </include>
+
+    <!-- 启动MAVROS（从机） -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14541@127.0.0.1:14558" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="2" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="uav2" />
+    </include>
+
+    <!-- 启动编队控制 -->
+    <include file="$(find drone_formation)/launch/formation_control.launch">
+        <arg name="offset_x" value="$(arg offset_x)" />
+        <arg name="offset_y" value="$(arg offset_y)" />
+        <arg name="offset_z" value="$(arg offset_z)" />
+        <arg name="max_speed" value="$(arg max_speed)" />
+        <arg name="max_accel" value="$(arg max_accel)" />
+        <arg name="kp_xy" value="$(arg kp_xy)" />
+        <arg name="ki_xy" value="$(arg ki_xy)" />
+        <arg name="kd_xy" value="$(arg kd_xy)" />
+        <arg name="kp_z" value="$(arg kp_z)" />
+        <arg name="ki_z" value="$(arg ki_z)" />
+        <arg name="kd_z" value="$(arg kd_z)" />
+    </include>
+
+    <!-- 启动可视化 -->
+    <include file="$(find drone_formation)/launch/visualization.launch">
+        <arg name="marker_scale" value="$(arg marker_scale)" />
+        <arg name="line_width" value="$(arg line_width)" />
+    </include>
+
+    <!-- 启动数据记录 -->
+    <include file="$(find drone_formation)/launch/data_recording.launch">
+        <arg name="record_rate" value="$(arg record_rate)" />
+        <arg name="output_dir" value="$(arg output_dir)/$(arg test_name)" />
+    </include>
+
+    <!-- 启动性能测试 -->
+    <node name="formation_performance_tester" pkg="drone_formation" type="test_formation_performance.py" output="screen">
+        <param name="test_duration" value="$(arg test_duration)" />
+        <param name="sample_rate" value="$(arg record_rate)" />
+    </node>
+
+</launch>

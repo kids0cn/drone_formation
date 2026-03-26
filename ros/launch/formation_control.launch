@@ -1,0 +1,43 @@
+<launch>
+    <!-- 编队控制启动文件 -->
+
+    <!-- 参数配置 -->
+    <arg name="offset_x" default="-5.0" />
+    <arg name="offset_y" default="5.0" />
+    <arg name="offset_z" default="0.0" />
+    <arg name="max_speed" default="10.0" />
+    <arg name="max_accel" default="2.0" />
+
+    <!-- PID参数 -->
+    <arg name="kp_xy" default="1.0" />
+    <arg name="ki_xy" default="0.1" />
+    <arg name="kd_xy" default="0.5" />
+    <arg name="kp_z" default="1.0" />
+    <arg name="ki_z" default="0.1" />
+    <arg name="kd_z" default="0.5" />
+
+    <!-- 启动编队控制节点 -->
+    <node name="formation_controller" pkg="drone_formation" type="formation_controller.py" output="screen">
+        <!-- 编队参数 -->
+        <param name="offset_x" value="$(arg offset_x)" />
+        <param name="offset_y" value="$(arg offset_y)" />
+        <param name="offset_z" value="$(arg offset_z)" />
+        <param name="max_speed" value="$(arg max_speed)" />
+        <param name="max_accel" value="$(arg max_accel)" />
+
+        <!-- 控制参数 -->
+        <param name="kp_xy" value="$(arg kp_xy)" />
+        <param name="ki_xy" value="$(arg ki_xy)" />
+        <param name="kd_xy" value="$(arg kd_xy)" />
+        <param name="kp_z" value="$(arg kp_z)" />
+        <param name="ki_z" value="$(arg ki_z)" />
+        <param name="kd_z" value="$(arg kd_z)" />
+    </node>
+
+    <!-- 启动状态显示节点 -->
+    <node name="formation_monitor" pkg="drone_formation" type="formation_monitor.py" output="screen" />
+
+    <!-- 启动RViz（可选） -->
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find drone_formation)/rviz/formation.rviz" if="false" />
+
+</launch>

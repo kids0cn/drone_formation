@@ -1,0 +1,14 @@
+<launch>
+    <!-- 数据记录启动文件 -->
+
+    <!-- 参数配置 -->
+    <arg name="record_rate" default="50" />
+    <arg name="output_dir" default="formation_data" />
+
+    <!-- 启动数据记录节点 -->
+    <node name="formation_data_recorder" pkg="drone_formation" type="record_formation_data.py" output="screen">
+        <param name="record_rate" value="$(arg record_rate)" />
+        <param name="output_dir" value="$(arg output_dir)" />
+    </node>
+
+</launch>

@@ -1,0 +1,14 @@
+<launch>
+    <!-- 数据分析启动文件 -->
+
+    <!-- 参数配置 -->
+    <arg name="max_data_points" default="1000" />
+    <arg name="update_interval" default="0.1" />
+
+    <!-- 启动数据绘图节点 -->
+    <node name="formation_data_plotter" pkg="drone_formation" type="plot_formation_data.py" output="screen">
+        <param name="max_data_points" value="$(arg max_data_points)" />
+        <param name="update_interval" value="$(arg update_interval)" />
+    </node>
+
+</launch>

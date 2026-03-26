@@ -1,0 +1,7 @@
+<launch>
+    <!-- 多参数测试启动文件 -->
+
+    <!-- 启动多参数测试节点 -->
+    <node name="multi_parameter_tester" pkg="drone_formation" type="run_multiple_tests.py" output="screen" />
+
+</launch>

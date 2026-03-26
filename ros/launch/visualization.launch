@@ -1,0 +1,20 @@
+<launch>
+    <!-- 编队可视化启动文件 -->
+
+    <!-- 参数配置 -->
+    <arg name="marker_scale" default="0.5" />
+    <arg name="line_width" default="0.05" />
+
+    <!-- 启动编队可视化节点 -->
+    <node name="formation_visualizer" pkg="drone_formation" type="visualize_formation.py" output="screen">
+        <param name="marker_scale" value="$(arg marker_scale)" />
+        <param name="line_width" value="$(arg line_width)" />
+    </node>
+
+    <!-- 启动编队监控节点 -->
+    <node name="formation_monitor" pkg="drone_formation" type="formation_monitor.py" output="screen" />
+
+    <!-- 启动RViz -->
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find drone_formation)/rviz/formation.rviz" />
+
+</launch>

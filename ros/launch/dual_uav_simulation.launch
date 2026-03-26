@@ -1,0 +1,69 @@
+<launch>
+    <!-- 双机仿真启动文件 -->
+
+    <!-- 仿真参数 -->
+    <arg name="gui" default="true" />
+    <arg name="paused" default="false" />
+    <arg name="world" default="empty" />
+
+    <!-- 主机参数 -->
+    <arg name="master_x" default="0.0" />
+    <arg name="master_y" default="0.0" />
+    <arg name="master_z" default="0.5" />
+
+    <!-- 从机参数 -->
+    <arg name="slave_x" default="5.0" />
+    <arg name="slave_y" default="0.0" />
+    <arg name="slave_z" default="0.5" />
+
+    <!-- 启动Gazebo -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name" value="worlds/$(arg world).world" />
+        <arg name="gui" value="$(arg gui)" />
+        <arg name="paused" value="$(arg paused)" />
+    </include>
+
+    <!-- 启动主机PX4 SITL -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="vehicle" value="iris" />
+        <arg name="x" value="$(arg master_x)" />
+        <arg name="y" value="$(arg master_y)" />
+        <arg name="z" value="$(arg master_z)" />
+        <arg name="namespace" value="uav1" />
+    </include>
+
+    <!-- 启动从机PX4 SITL -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="vehicle" value="iris" />
+        <arg name="x" value="$(arg slave_x)" />
+        <arg name="y" value="$(arg slave_y)" />
+        <arg name="z" value="$(arg slave_z)" />
+        <arg name="namespace" value="uav2" />
+    </include>
+
+    <!-- 启动MAVROS（主机） -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="1" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="uav1" />
+    </include>
+
+    <!-- 启动MAVROS（从机） -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14541@127.0.0.1:14558" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="2" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="uav2" />
+    </include>
+
+    <!-- 启动编队控制 -->
+    <include file="$(find drone_formation)/launch/formation_control.launch">
+        <arg name="offset_x" value="-5.0" />
+        <arg name="offset_y" value="5.0" />
+        <arg name="offset_z" value="0.0" />
+    </include>
+
+</launch>

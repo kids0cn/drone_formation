@@ -1,0 +1,287 @@
+Panels:
+  - Class: rviz/Displays
+    Name: Displays
+    Enabled: true
+    Expanded: true
+    Name: Displays
+    Tree:
+      - Class: rviz/MarkerArray
+        Name: MarkerArray
+        Enabled: true
+        Marker Topic: /visualization_marker_array
+        Queue Size: 100
+        Namespaces: {}
+      - Class: rviz/Marker
+        Name: Marker
+        Enabled: true
+        Marker Topic: /visualization_marker
+        Queue Size: 100
+        Namespaces: {}
+      - Class: rviz/Path
+        Name: Path
+        Enabled: true
+        Topic: /uav1/mavros/local_position/path
+        Queue Size: 100
+        Color: 255; 255; 0
+        Alpha: 1
+        Line Style: Lines
+        Line Width: 0.03
+        Buffer Length: 100
+      - Class: rviz/Path
+        Name: Path
+        Enabled: true
+        Topic: /uav2/mavros/local_position/path
+        Queue Size: 100
+        Color: 0; 255; 255
+        Alpha: 1
+        Line Style: Lines
+        Line Width: 0.03
+        Buffer Length: 100
+      - Class: rviz/Pose
+        Name: Pose
+        Enabled: true
+        Topic: /uav1/mavros/local_position/pose
+        Queue Size: 100
+        Color: 255; 0; 0
+        Alpha: 1
+        Shaft Length: 0.3
+        Shaft Radius: 0.02
+        Head Length: 0.15
+        Head Radius: 0.05
+      - Class: rviz/Pose
+        Name: Pose
+        Enabled: true
+        Topic: /uav2/mavros/local_position/pose
+        Queue Size: 100
+        Color: 0; 0; 255
+        Alpha: 1
+        Shaft Length: 0.3
+        Shaft Radius: 0.02
+        Head Length: 0.15
+        Head Radius: 0.05
+      - Class: rviz/TF
+        Name: TF
+        Enabled: true
+        Frame Timeout: 15
+        Show Arrows: true
+        Show Axes: true
+        Show Names: true
+        Update Interval: 0
+        Frames:
+          All Enabled: true
+        Tree:
+          {}
+      - Class: rviz/Grid
+        Name: Grid
+        Enabled: true
+        Cell Size: 1
+        Color: 160; 160; 164
+        Enabled: true
+        Line Style: Lines
+        Normal Cell Count: 0
+        Offset:
+          X: 0
+          Y: 0
+          Z: 0
+        Plane: XY
+        Plane Cell Count: 10
+        Reference Frame: <Fixed Frame>
+      - Class: rviz/RobotModel
+        Name: RobotModel
+        Enabled: true
+        Alpha: 1
+        Collision Enabled: false
+        Description Source: Topic
+        Description Topic: /uav1/robot_description
+        Enabled: true
+        Mass Properties:
+          Inertia: true
+          Mass: true
+        Name: RobotModel
+        TF Prefix: ""
+        Update Interval: 0
+        Visual Enabled: true
+      - Class: rviz/RobotModel
+        Name: RobotModel
+        Enabled: true
+        Alpha: 1
+        Collision Enabled: false
+        Description Source: Topic
+        Description Topic: /uav2/robot_description
+        Enabled: true
+        Mass Properties:
+          Inertia: true
+          Mass: true
+        Name: RobotModel
+        TF Prefix: ""
+        Update Interval: 0
+        Visual Enabled: true
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz/MarkerArray
+      Name: MarkerArray
+      Enabled: true
+      Marker Topic: /visualization_marker_array
+      Queue Size: 100
+      Namespaces: {}
+    - Class: rviz/Marker
+      Name: Marker
+      Enabled: true
+      Marker Topic: /visualization_marker
+      Queue Size: 100
+      Namespaces: {}
+    - Class: rviz/Path
+      Name: Path
+      Enabled: true
+      Topic: /uav1/mavros/local_position/path
+      Queue Size: 100
+      Color: 255; 255; 0
+      Alpha: 1
+      Line Style: Lines
+      Line Width: 0.03
+      Buffer Length: 100
+    - Class: rviz/Path
+      Name: Path
+      Enabled: true
+      Topic: /uav2/mavros/local_position/path
+      Queue Size: 100
+      Color: 0; 255; 255
+      Alpha: 1
+      Line Style: Lines
+      Line Width: 0.03
+      Buffer Length: 100
+    - Class: rviz/Pose
+      Name: Pose
+      Enabled: true
+      Topic: /uav1/mavros/local_position/pose
+      Queue Size: 100
+      Color: 255; 0; 0
+      Alpha: 1
+      Shaft Length: 0.3
+      Shaft Radius: 0.02
+      Head Length: 0.15
+      Head Radius: 0.05
+    - Class: rviz/Pose
+      Name: Pose
+      Enabled: true
+      Topic: /uav2/mavros/local_position/pose
+      Queue Size: 100
+      Color: 0; 0; 255
+      Alpha: 1
+      Shaft Length: 0.3
+      Shaft Radius: 0.02
+      Head Length: 0.15
+      Head Radius: 0.05
+    - Class: rviz/TF
+      Name: TF
+      Enabled: true
+      Frame Timeout: 15
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+      Update Interval: 0
+      Frames:
+        All Enabled: true
+      Tree:
+        {}
+    - Class: rviz/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Color: 160; 160; 164
+      Enabled: true
+      Line Style: Lines
+      Normal Cell Count: 0
+      Offset:
+        X: 0
+        Y: 0
+        Z: 0
+      Plane: XY
+      Plane Cell Count: 10
+      Reference Frame: <Fixed Frame>
+    - Class: rviz/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Alpha: 1
+      Collision Enabled: false
+      Description Source: Topic
+      Description Topic: /uav1/robot_description
+      Enabled: true
+      Mass Properties:
+        Inertia: true
+        Mass: true
+      Name: RobotModel
+      TF Prefix: ""
+      Update Interval: 0
+      Visual Enabled: true
+    - Class: rviz/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Alpha: 1
+      Collision Enabled: false
+      Description Source: Topic
+      Description Topic: /uav2/robot_description
+      Enabled: true
+      Mass Properties:
+        Inertia: true
+        Mass: true
+      Name: RobotModel
+      TF Prefix: ""
+      Update Interval: 0
+      Visual Enabled: true
+  Enabled: true
+  Global Options:
+    Background Color: 48; 48; 48
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz/Interact
+      Hide Inactive Objects: true
+    - Class: rviz/MoveCamera
+    - Class: rviz/FocusCamera
+    - Class: rviz/Measure
+    - Class: rviz/SetInitialPose
+      Topic: /initialpose
+      X: 0
+      Y: 0
+      Z: 0
+      Theta: 0
+    - Class: rviz/SetGoal
+      Topic: /move_base_simple/goal
+      X: 0
+      Y: 0
+      Z: 0
+      Theta: 0
+  Value: true
+  Views:
+    Current:
+      Class: rviz/Orbit
+      Distance: 20
+      Focal Point:
+        X: 0
+        Y: 0
+        Z: 0
+      Focal Shape Fixed Size: true
+      Focal Shape Size: 0.05
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.01
+      Pitch: 0.5
+      Target Frame: <Fixed Frame>
+      Value: Orbit (rviz)
+      Yaw: 0.785
+    Saved: ~
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 846
+  Hide Left Dock: false
+  Hide Right Dock: false
+  QMainWindow State: 000000ff00000000fd00000004000000000000015600000300fc0200000008fb000000120053656c656374656420546f7069630000000020000000480000000000000000ffffffff000000000000000000000000000000000100000002000000000000000200000003000001000000000000000100000000fb000000150053656c656374656420546f70696300000000000000000000000000000000000000000100000002000000000000000200000003000001000000000000000100000000fb000000150053656c656374656420546f70696300000000000000000000000000000000000000000100000002000000000000000200000003000001000000000000000100000000fb000000150053656c656374656420546f70696300000000000000000000000000000000000000000100000002000000000000000200000003000001000000000000000100000000fb000000150053656c656374656420546f70696300000000000000000000000000000000000000000100000002000000000000000200000003000001000000000000000100000000
+  Width: 1200
+  X: 0
+  X: 0
+  Y: 0
+  Y: 0
