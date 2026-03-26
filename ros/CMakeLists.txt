@@ -161,6 +161,8 @@ include_directories(
 catkin_install_python(PROGRAMS
   src/formation_controller.py
   src/formation_monitor.py
+  scripts/takeoff.py
+  scripts/circle_flight.py
   scripts/visualize_formation.py
   scripts/test_formation_performance.py
   DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}

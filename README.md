@@ -1,102 +1,114 @@
-# PX4无人机编队飞行系统
+# PX4无人机编队飞行与运输系统
 
-## 项目概述
-本项目实现了一个基于PX4飞控和ESP32通信模块的双机编队飞行系统。主机由手动操控，从机自动保持相对位置进行伴飞。
+## 项目目标
 
-## 系统架构
-
-### 硬件组成
-- **主机**: PX4飞控无人机（手动操控）
-- **从机**: PX4飞控无人机（自动伴飞）
-- **通信模块**: ESP32（WiFi/蓝牙通信）
-- **地面站**: QGroundControl或自定义控制台
-
-### 通信架构
-```
-[地面站/遥控器] <---> [主机PX4] <---> [ESP32主机] <--WiFi--> [ESP32从机] <---> [从机PX4]
-```
+循序渐进实现多无人机编队运输系统：
+1. **Phase 1**: 单机PX4仿真 → 2. **Phase 2**: 2机编队 → 3. **Phase 3**: 3-5机编队 → 4. **Phase 4**: 吊运运输
 
 ## 目录结构
+
 ```
 drone_formation/
-├── README.md                    # 项目说明文档
-├── esp32/                       # ESP32通信模块代码
-│   ├── master/                  # 主机ESP32代码
-│   │   └── master.ino
-│   └── slave/                   # 从机ESP32代码
-│       └── slave.ino
-├── px4/                         # PX4相关配置
-│   ├── master_config/           # 主机配置
-│   └── slave_config/            # 从机配置
-├── ground_station/              # 地面站控制程序
-│   └── formation_control.py
-├── ros/                         # ROS集成模块
-│   ├── src/                     # ROS节点代码
-│   │   └── formation_controller.py
-│   ├── launch/                  # 启动文件
-│   │   ├── formation_control.launch
-│   │   └── dual_uav_simulation.launch
-│   ├── package.xml
-│   └── CMakeLists.txt
-├── docs/                        # 文档
-│   ├── architecture.md          # 架构设计文档
-│   ├── communication_protocol.md # 通信协议文档
-│   ├── setup_guide.md           # 安装配置指南
-│   ├── integration_guide.md     # 系统集成指南
-│   ├── quick_start.md           # 快速入门指南
-│   └── ros_simulation_guide.md  # ROS仿真测试指南
-└── tests/                       # 测试代码
-    └── test_communication.py
+├── simulation/               # ROS仿真（核心代码）
+│   ├── single_uav/          # Phase 1: 单机仿真
+│   ├── 2_uav_formation/     # Phase 2: 2机编队
+│   ├── multi_uav_formation/ # Phase 3: 多机编队
+│   └── cargo_transport/     # Phase 4: 吊运仿真
+│
+├── hardware/                # 硬件相关
+│   ├── esp32/              # ESP32通信模块
+│   └── sensors/            # 传感器模块
+│
+├── docs/                    # 参考文档（合并整理中）
+└── tests/                   # 测试代码
 ```
 
-## 功能特性
-1. **实时位置共享**: 主机将位置、速度、姿态信息实时发送给从机
-2. **相对位置保持**: 从机根据设定的相对位置偏移自动调整飞行
-3. **安全保护**: 包含通信丢失保护、高度限制、地理围栏等安全机制
-4. **灵活配置**: 可配置编队队形、相对位置偏移量等参数
-5. **ROS集成**: 支持ROS仿真测试，无需使用实机
+## 学习路线
+
+### Phase 1: 单机仿真
+```
+simulation/single_uav/
+```
+- PX4 SITL环境搭建
+- Gazebo仿真使用
+- MAVROS基础
+
+### Phase 2: 2机编队
+```
+simulation/2_uav_formation/
+```
+- 主机(手动) + 从机(自动跟随)
+- PID控制算法
+- ESP32通信
+
+### Phase 3: 多机编队
+```
+simulation/multi_uav_formation/
+```
+- 3-5机编队支持
+- 队形设计(V字形/菱形)
+- 避障算法
+
+### Phase 4: 吊运
+```
+simulation/cargo_transport/
+```
+- 负载均衡控制
+- 受力传感器
+- 应急处理
+
+### 硬件
+```
+hardware/esp32/        # ESP32代码+硬件连接
+hardware/sensors/      # 传感器模块
+```
 
 ## 快速开始
 
-### 方式1：ROS仿真测试（推荐）
+### 环境依赖
+
 ```bash
-# 1. 安装依赖
+# Ubuntu 20.04+
+# ROS Noetic
+sudo apt install ros-noetic-desktop-full
+
+# Gazebo
+sudo apt install gazebo11 libgazebo11-dev
+
+# MAVROS
 sudo apt install ros-noetic-mavros ros-noetic-mavros-extras
+wget https://raw.githubusercontent.com/mavlink/mavros/master/mavros/scripts/install_geographiclib_datasets.sh
+sudo ./install_geographiclib_datasets.sh
 
-# 2. 启动双机仿真
-roslaunch drone_formation dual_uav_simulation.launch
-
-# 3. 启动编队控制
-roslaunch drone_formation formation_control.launch
+# PX4固件
+git clone https://github.com/PX4/PX4-Autopilot.git ~/PX4-Autopilot
+cd ~/PX4-Autopilot
+make px4_sitl_default gazebo
 ```
 
-详见 [ROS仿真测试指南](docs/ros_simulation_guide.md)
+### 从这里开始
 
-### 方式2：实机测试
-详见 [快速入门指南](docs/quick_start.md)
+1. **先学单机仿真**: [simulation/single_uav/](simulation/single_uav/README.md)
+2. **再学2机编队**: [simulation/2_uav_formation/](simulation/2_uav_formation/README.md)
+3. **扩展到多机**: [simulation/multi_uav_formation/](simulation/multi_uav_formation/README.md)
+4. **学习吊运**: [simulation/cargo_transport/](simulation/cargo_transport/README.md)
+5. **硬件ESP32**: [hardware/esp32/](hardware/esp32/README.md)
 
-## 文档
-- [架构设计文档](docs/architecture.md) - 系统架构和设计原理
-- [通信协议文档](docs/communication_protocol.md) - 数据格式和通信协议
-- [控制算法说明](docs/control_algorithm.md) - PID控制算法原理和应用
-- [多机编队扩展指南](docs/multi_drone_formation.md) - 扩展到三机、五机编队
-- [多无人机协同吊运系统方案](docs/cargo_transport_system.md) - 负载均衡运输系统设计
-- [安装配置指南](docs/setup_guide.md) - 硬件连接和软件配置
-- [系统集成指南](docs/integration_guide.md) - 系统集成和测试流程
-- [快速入门指南](docs/quick_start.md) - 快速上手指南
-- [ROS仿真测试指南](docs/ros_simulation_guide.md) - ROS仿真环境搭建和测试
-- [ROS环境选择说明](docs/ros_environment_explanation.md) - ROS版本选择和环境说明
+## 项目特点
 
-## 技术特点
-- **通信方式**: ESP32通过WiFi UDP通信，延迟<50ms
-- **控制频率**: 50Hz实时控制
-- **编队精度**: 稳态误差<1米
-- **最大跟随速度**: 10 m/s
-- **支持扩展**: 可扩展到多机编队
+- **模块化设计**: 每个阶段独立，可单独测试
+- **渐进式学习**: 从简单到复杂，循序渐进
+- **仿真优先**: 先在仿真中验证，再进行实机测试
+- **文档完整**: 每个阶段都有详细的学习指南
 
-## 安全注意事项
-- 在开阔的室外场地进行测试
-- 确保GPS信号良好（HDOP < 1.5）
-- 电池电量充足（> 80%）
-- 设置正确的地理围栏和高度限制
-- 准备紧急接管设备
+## 技术栈
+
+- PX4飞控
+- Gazebo仿真
+- ROS/MavROS
+- ESP32 (WiFi通信)
+- Python/C++
+
+## 支持
+
+更多文档见 [docs/](docs/) 目录（有部分内容重复，正在整理中）

@@ -1,0 +1,39 @@
+<launch>
+    <!-- 单一无人机PX4 SITL仿真启动 -->
+    
+    <!-- 启动参数 -->
+    <arg name="uav_id" default="uav1" />
+    <arg name="target_altitude" default="3.0" />
+    
+    <!-- 启动Gazebo -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name" value="$(find mavros)/test PX4-avoidance.world" />
+        <arg name="paused" value="false" />
+        <arg name="use_sim_time" value="true" />
+        <arg name="gui" value="true" />
+        <arg name="headless" value="false" />
+        <arg name="debug" value="false" />
+    </include>
+    
+    <!-- 启动PX4 SITL -->
+    <include file="$(find px4)/launch/posix_sitl.launch">
+        <arg name="sdf" value="$(find mavros)/test PX4-avoidance.gazebo" />
+        <arg name="Vehicle" value="iris" />
+    </include>
+    
+    <!-- 启动MAVROS -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="1" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="$(arg uav_id)" />
+    </include>
+    
+    <!-- 起飞测试节点 -->
+    <node name="takeoff_test" pkg="drone_formation" type="takeoff.py" output="screen" required="true">
+        <param name="uav_id" value="$(arg uav_id)" />
+        <param name="target_altitude" value="$(arg target_altitude)" />
+    </node>
+    
+</launch>

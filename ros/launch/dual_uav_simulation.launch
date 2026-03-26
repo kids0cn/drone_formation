@@ -1,45 +1,6 @@
 <launch>
-    <!-- 双机仿真启动文件 -->
-
-    <!-- 仿真参数 -->
-    <arg name="gui" default="true" />
-    <arg name="paused" default="false" />
-    <arg name="world" default="empty" />
-
-    <!-- 主机参数 -->
-    <arg name="master_x" default="0.0" />
-    <arg name="master_y" default="0.0" />
-    <arg name="master_z" default="0.5" />
-
-    <!-- 从机参数 -->
-    <arg name="slave_x" default="5.0" />
-    <arg name="slave_y" default="0.0" />
-    <arg name="slave_z" default="0.5" />
-
-    <!-- 启动Gazebo -->
-    <include file="$(find gazebo_ros)/launch/empty_world.launch">
-        <arg name="world_name" value="worlds/$(arg world).world" />
-        <arg name="gui" value="$(arg gui)" />
-        <arg name="paused" value="$(arg paused)" />
-    </include>
-
-    <!-- 启动主机PX4 SITL -->
-    <include file="$(find px4)/launch/posix_sitl.launch">
-        <arg name="vehicle" value="iris" />
-        <arg name="x" value="$(arg master_x)" />
-        <arg name="y" value="$(arg master_y)" />
-        <arg name="z" value="$(arg master_z)" />
-        <arg name="namespace" value="uav1" />
-    </include>
-
-    <!-- 启动从机PX4 SITL -->
-    <include file="$(find px4)/launch/posix_sitl.launch">
-        <arg name="vehicle" value="iris" />
-        <arg name="x" value="$(arg slave_x)" />
-        <arg name="y" value="$(arg slave_y)" />
-        <arg name="z" value="$(arg slave_z)" />
-        <arg name="namespace" value="uav2" />
-    </include>
+    <!-- 双机仿真启动文件（MAVROS + 编队控制） -->
+    <!-- 注意：需要先启动 PX4 SITL 仿真 -->
 
     <!-- 启动MAVROS（主机） -->
     <include file="$(find mavros)/launch/px4.launch">

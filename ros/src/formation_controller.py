@@ -6,12 +6,13 @@ ROS编队控制节点
 
 import rospy
 import math
-import numpy as np
+from typing import Optional
 from geometry_msgs.msg import PoseStamped, TwistStamped, Vector3
-from mavros_msgs.msg import State, PositionTarget
+from mavros_msgs.msg import State
 from mavros_msgs.srv import CommandBool, SetMode
-from std_msgs.msg import Float64, Header
+from std_msgs.msg import Header
 from tf.transformations import euler_from_quaternion
+
 
 class FormationController:
     """编队控制器类"""
@@ -19,14 +20,12 @@ class FormationController:
     def __init__(self):
         rospy.init_node('formation_controller', anonymous=True)
 
-        # 编队参数
         self.formation_offset = {
             'x': rospy.get_param('~offset_x', -5.0),
             'y': rospy.get_param('~offset_y', 5.0),
             'z': rospy.get_param('~offset_z', 0.0)
         }
 
-        # 控制参数
         self.kp_xy = rospy.get_param('~kp_xy', 1.0)
         self.ki_xy = rospy.get_param('~ki_xy', 0.1)
         self.kd_xy = rospy.get_param('~kd_xy', 0.5)
@@ -34,19 +33,17 @@ class FormationController:
         self.ki_z = rospy.get_param('~ki_z', 0.1)
         self.kd_z = rospy.get_param('~kd_z', 0.5)
 
-        # 安全参数
-        self.max_speed = rospy.get_param('~max_speed', 10.0)
-        self.max_accel = rospy.get_param('~max_accel', 2.0)
-        self.max_altitude = rospy.get_param('~max_altitude', 100.0)
+        self.max_speed = float(rospy.get_param('~max_speed', 10.0))
+        self.max_accel = float(rospy.get_param('~max_accel', 2.0))
+        self.max_altitude = float(rospy.get_param('~max_altitude', 100.0))
 
-        # 状态变量
-        self.master_state = State()
-        self.master_pose = PoseStamped()
-        self.master_velocity = TwistStamped()
+        self.master_state: Optional[State] = None
+        self.master_pose: Optional[PoseStamped] = None
+        self.master_velocity: Optional[TwistStamped] = None
 
-        self.slave_state = State()
-        self.slave_pose = PoseStamped()
-        self.slave_velocity = TwistStamped()
+        self.slave_state: Optional[State] = None
+        self.slave_pose: Optional[PoseStamped] = None
+        self.slave_velocity: Optional[TwistStamped] = None
 
         # 控制变量
         self.integral_x = 0.0
@@ -160,27 +157,26 @@ class FormationController:
 
     def calculate_target_position(self):
         """计算目标位置"""
-        # 获取主机位置和航向
-        master_x = self.master_pose.pose.position.x
-        master_y = self.master_pose.pose.position.y
-        master_z = self.master_pose.pose.position.z
+        if self.master_pose is None:
+            return 0.0, 0.0, 0.0
 
-        # 获取主机航向角
-        orientation = self.master_pose.pose.orientation
-        quaternion = [orientation.x, orientation.y, orientation.z, orientation.w]
+        master_pose = self.master_pose
+        master_x = float(master_pose.pose.position.x)
+        master_y = float(master_pose.pose.position.y)
+        master_z = float(master_pose.pose.position.z)
+
+        orientation = master_pose.pose.orientation
+        quaternion = [float(orientation.x), float(orientation.y), float(orientation.z), float(orientation.w)]
         roll, pitch, yaw = euler_from_quaternion(quaternion)
 
-        # 计算旋转后的偏移
-        offset_x = self.formation_offset['x']
-        offset_y = self.formation_offset['y']
-        offset_z = self.formation_offset['z']
+        offset_x = float(self.formation_offset['x'])
+        offset_y = float(self.formation_offset['y'])
+        offset_z = float(self.formation_offset['z'])
 
-        # 旋转偏移量
         rotated_x = offset_x * math.cos(yaw) - offset_y * math.sin(yaw)
         rotated_y = offset_x * math.sin(yaw) + offset_y * math.cos(yaw)
         rotated_z = offset_z
 
-        # 计算目标位置
         target_x = master_x + rotated_x
         target_y = master_y + rotated_y
         target_z = master_z + rotated_z
@@ -205,13 +201,15 @@ class FormationController:
 
     def execute_control(self):
         """执行控制循环"""
-        # 计算目标位置
+        if self.slave_pose is None or self.master_pose is None:
+            return
+
         target_x, target_y, target_z = self.calculate_target_position()
 
-        # 获取当前位置
-        current_x = self.slave_pose.pose.position.x
-        current_y = self.slave_pose.pose.position.y
-        current_z = self.slave_pose.pose.position.z
+        slave_pose = self.slave_pose
+        current_x = float(slave_pose.pose.position.x)
+        current_y = float(slave_pose.pose.position.y)
+        current_z = float(slave_pose.pose.position.z)
 
         # 计算位置误差
         error_x = target_x - current_x
@@ -279,8 +277,10 @@ class FormationController:
         # 发布编队状态
         status_msg = Vector3()
         status_msg.x = distance_error
-        status_msg.y = 1.0 if self.master_state.connected else 0.0
-        status_msg.z = 1.0 if self.slave_state.connected else 0.0
+        master_connected = self.master_state is not None and self.master_state.connected
+        slave_connected = self.slave_state is not None and self.slave_state.connected
+        status_msg.y = 1.0 if master_connected else 0.0
+        status_msg.z = 1.0 if slave_connected else 0.0
         self.status_pub.publish(status_msg)
 
         # 打印状态（每秒一次）
@@ -293,7 +293,9 @@ class FormationController:
         """解锁并切换到OFFBOARD模式"""
         # 等待连接
         rospy.loginfo("等待MAVROS连接...")
-        while not rospy.is_shutdown() and not self.slave_state.connected:
+        while not rospy.is_shutdown():
+            if self.slave_state is not None and self.slave_state.connected:
+                break
             self.control_rate.sleep()
 
         rospy.loginfo("MAVROS连接成功")

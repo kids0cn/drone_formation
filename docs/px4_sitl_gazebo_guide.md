@@ -131,7 +131,7 @@ make px4_sitl_default gazebo
 
 ```bash
 # 添加到 .bashrc
-echo "source ~/PX4-Autopilot/Tools/setup_gazebo.bash ~/PX4-Autopilot ~/PX4-Autopilot/build/px4_sitl_default" >> ~/.bashrc
+echo "source /home/ros/PX4-AutopilotTools/simulation/gazebo-classic/setup_gazebo.bash ~/PX4-Autopilot ~/PX4-Autopilot/build/px4_sitl_default" >> ~/.bashrc
 echo "export ROS_PACKAGE_PATH=\$ROS_PACKAGE_PATH:~/PX4-Autopilot" >> ~/.bashrc
 echo "export ROS_PACKAGE_PATH=\$ROS_PACKAGE_PATH:~/PX4-Autopilot/Tools/sitl_gazebo" >> ~/.bashrc
 
@@ -166,6 +166,8 @@ source devel/setup.bash
 
 ```bash
 # 终端1：启动双机仿真
+source /opt/ros/noetic/setup.bash
+source /home/ros/catkin_ws/devel/setup.bash
 roslaunch drone_formation dual_uav_simulation.launch
 
 # 终端2：启动编队控制（如果没自动启动）

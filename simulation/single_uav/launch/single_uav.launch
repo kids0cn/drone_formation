@@ -1,0 +1,14 @@
+<launch>
+    <!-- 单机PX4 SITL仿真启动 -->
+    <!-- 启动一台无人机用于测试和学习 -->
+
+    <!-- 启动MAVROS连接 -->
+    <include file="$(find mavros)/launch/px4.launch">
+        <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557" />
+        <arg name="gcs_url" value="" />
+        <arg name="tgt_system" value="1" />
+        <arg name="tgt_component" value="1" />
+        <arg name="namespace" value="uav1" />
+    </include>
+
+</launch>
