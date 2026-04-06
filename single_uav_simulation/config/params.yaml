@@ -1,0 +1,25 @@
+# 单机仿真参数配置
+# 本文件定义了单机仿真的默认参数
+
+# 起飞参数
+takeoff:
+  target_altitude: 3.0    # 目标高度（米）
+  hover_time: 5.0         # 悬停时间（秒）
+
+# 画圆飞行参数
+circle_flight:
+  circle_radius: 5.0      # 圆半径（米）
+  circle_center_x: 0.0    # 圆心X坐标
+  circle_center_y: 0.0    # 圆心Y坐标
+  flight_altitude: 5.0    # 飞行高度（米）
+  angular_speed: 0.3      # 角速度（rad/s）
+
+# 控制参数
+control:
+  max_speed: 2.0          # 最大速度（m/s）
+  position_tolerance: 0.5 # 位置容差（米）
+
+# MAVROS参数
+mavros:
+  connection_timeout: 30  # 连接超时（秒）
+  mode: "OFFBOARD"        # 默认模式

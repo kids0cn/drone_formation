@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>dual_uav_formation_simulation</name>
+  <version>1.0.0</version>
+  <description>双机编队仿真 - 实现主机和从机的编队飞行</description>
+
+  <maintainer email="user@example.com">user</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>mavros</depend>
+  <depend>mavros_msgs</depend>
+  <depend>tf</depend>
+
+  <export>
+  </export>
+</package>

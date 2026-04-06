@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>single_uav_simulation</name>
+  <version>1.0.0</version>
+  <description>单机PX4仿真 - 学习PX4 SITL和MAVROS的基础使用</description>
+
+  <maintainer email="user@example.com">user</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>rospy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>mavros</depend>
+  <depend>mavros_msgs</depend>
+
+  <export>
+  </export>
+</package>

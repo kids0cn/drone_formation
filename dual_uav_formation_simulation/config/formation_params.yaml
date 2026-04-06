@@ -1,0 +1,38 @@
+# 双机编队参数配置
+# 本文件定义了双机编队的默认参数
+
+# 编队偏移参数
+formation:
+  offset_x: -5.0    # 前后偏移（米，前为正）
+  offset_y: 5.0     # 左右偏移（米，右为正）
+  offset_z: 0.0     # 上下偏移（米，上为正）
+
+# PID控制参数
+pid:
+  kp_xy: 1.0        # XY轴比例增益
+  ki_xy: 0.1        # XY轴积分增益
+  kd_xy: 0.5        # XY轴微分增益
+  kp_z: 1.0         # Z轴比例增益
+  ki_z: 0.1         # Z轴积分增益
+  kd_z: 0.5         # Z轴微分增益
+
+# 速度限制
+velocity:
+  max_speed: 5.0    # 最大速度（m/s）
+  max_accel: 2.0    # 最大加速度（m/s²）
+
+# 安全参数
+safety:
+  max_distance: 50.0    # 最大编队距离（米）
+  comm_timeout: 2.0     # 通信超时（秒）
+  min_battery: 20.0     # 最低电量（%）
+
+# 无人机ID配置
+drones:
+  master_id: 1      # 主机系统ID
+  slave_id: 2       # 从机系统ID
+
+# MAVROS配置
+mavros:
+  master_fcu_url: "udp://:14540@127.0.0.1:14557"   # 主机FCU连接
+  slave_fcu_url: "udp://:14541@127.0.0.1:14558"    # 从机FCU连接

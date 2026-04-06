@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 多机编队控制启动文件 -->
+    <!-- 启动多机编队控制器和状态监控器 -->
+
+    <!-- 参数 -->
+    <arg name="num_drones" default="3" />
+    <arg name="formation_type" default="v_shape" />
+
+    <!-- 加载参数配置 -->
+    <rosparam command="load" file="$(find multi_uav_formation_simulation)/config/formation_params.yaml" />
+
+    <!-- 覆盖参数 -->
+    <param name="formation/num_drones" value="$(arg num_drones)" />
+    <param name="formation/type" value="$(arg formation_type)" />
+
+    <!-- 编队管理器 -->
+    <node pkg="multi_uav_formation_simulation" type="formation_manager.py" name="formation_manager" output="screen">
+        <param name="num_drones" value="$(arg num_drones)" />
+        <param name="formation_type" value="$(arg formation_type)" />
+    </node>
+
+    <!-- 编队控制器 -->
+    <node pkg="multi_uav_formation_simulation" type="multi_formation_controller.py" name="multi_formation_controller" output="screen">
+        <param name="num_drones" value="$(arg num_drones)" />
+    </node>
+
+    <!-- 碰撞避免 -->
+    <node pkg="multi_uav_formation_simulation" type="collision_avoidance.py" name="collision_avoidance" output="screen">
+        <param name="num_drones" value="$(arg num_drones)" />
+    </node>
+</launch>

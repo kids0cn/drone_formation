@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 编队控制启动文件 -->
+    <!-- 启动编队控制器和状态监控器 -->
+
+    <!-- 加载参数配置 -->
+    <rosparam command="load" file="$(find dual_uav_formation_simulation)/config/formation_params.yaml" />
+
+    <!-- 编队控制器 -->
+    <node pkg="dual_uav_formation_simulation" type="formation_controller.py" name="formation_controller" output="screen">
+        <param name="master_ns" value="/uav1" />
+        <param name="slave_ns" value="/uav2" />
+    </node>
+
+    <!-- 状态监控器 -->
+    <node pkg="dual_uav_formation_simulation" type="formation_monitor.py" name="formation_monitor" output="screen" />
+</launch>

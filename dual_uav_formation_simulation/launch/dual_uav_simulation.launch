@@ -1,0 +1,64 @@
+<?xml version="1.0"?>
+<launch>
+    <!-- 双机PX4仿真启动文件 -->
+    <!-- 启动两台PX4 SITL无人机和对应的MAVROS实例 -->
+
+    <!-- 参数 -->
+    <arg name="use_rviz" default="true" />
+    <arg name="world" default="$(find dual_uav_formation_simulation)/worlds/empty.world" />
+
+    <!-- 启动Gazebo空世界 -->
+    <include file="$(find gazebo_ros)/launch/empty_world.launch">
+        <arg name="world_name" value="$(arg world)" />
+        <arg name="paused" value="false" />
+        <arg name="use_sim_time" value="true" />
+        <arg name="gui" value="true" />
+        <arg name="headless" value="false" />
+        <arg name="debug" value="false" />
+    </include>
+
+    <!-- 启动主机 (uav1) -->
+    <group ns="uav1">
+        <!-- 生成SDF模型 -->
+        <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find dual_uav_formation_simulation)/models/iris_with_standoffs/iris_with_standoffs.sdf.xacro'" />
+        
+        <!-- 在Gazebo中生成无人机 -->
+        <node name="spawn_uav1" pkg="gazebo_ros" type="spawn_model" 
+              args="-sdf -param robot_description -model uav1 -x 0 -y 0 -z 0.3 -Y 0" 
+              output="screen" />
+
+        <!-- 启动MAVROS -->
+        <include file="$(find mavros)/launch/px4.launch">
+            <arg name="fcu_url" value="udp://:14540@127.0.0.1:14557" />
+            <arg name="gcs_url" value="" />
+            <arg name="tgt_system" value="1" />
+            <arg name="tgt_component" value="1" />
+        </include>
+    </group>
+
+    <!-- 启动从机 (uav2) -->
+    <group ns="uav2">
+        <!-- 生成SDF模型 -->
+        <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find dual_uav_formation_simulation)/models/iris_with_standoffs/iris_with_standoffs.sdf.xacro'" />
+        
+        <!-- 在Gazebo中生成无人机 -->
+        <node name="spawn_uav2" pkg="gazebo_ros" type="spawn_model" 
+              args="-sdf -param robot_description -model uav2 -x 5 -y 0 -z 0.3 -Y 0" 
+              output="screen" />
+
+        <!-- 启动MAVROS -->
+        <include file="$(find mavros)/launch/px4.launch">
+            <arg name="fcu_url" value="udp://:14541@127.0.0.1:14558" />
+            <arg name="gcs_url" value="" />
+            <arg name="tgt_system" value="2" />
+            <arg name="tgt_component" value="1" />
+        </include>
+    </group>
+
+    <!-- 启动RViz可视化 -->
+    <node if="$(arg use_rviz)" 
+          pkg="rviz" 
+          type="rviz" 
+          name="rviz" 
+          args="-d $(find dual_uav_formation_simulation)/rviz/dual_uav.rviz" />
+</launch>
